@@ -24,7 +24,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Delhi Bus Intelligence",
   description:
-    "Travel times learned from the bus fleet's own GPS, and crowding learned from ticketing. A journey planner for Delhi, built for Transport Stack Hackathon 2026.",
+    "Travel times learned from the bus fleet's own GPS, and crowding learned from ticketing. A journey planner for Delhi.",
   applicationName: "Delhi Bus Intelligence",
   openGraph: {
     title: "Delhi Bus Intelligence",

@@ -1,22 +1,19 @@
-# Proposal
+# Overview
 
-**Transport Stack Hackathon 2026 — Delhi bus intelligence**
-
-We chose **both** problem statements and built them as one system, because they
-share the same spine: the bus network. Problem 1 needs a travel-time model and a
-journey planner. Problem 2 needs crowding on the same journeys. Building them
-separately would have meant two station graphs, two name resolvers and two
-answers to "how long does this take".
+Delhi Bus Intelligence is one system built on one spine: the bus network. A
+travel-time model and journey planner come first; crowding from ticketing data
+is layered onto the same journeys. Building them separately would have meant two
+station graphs, two name resolvers and two answers to "how long does this take".
 
 ---
 
-## Problem 1 — Real-time bus traffic model and journey planner
+## Travel time and journey planning
 
-**What was asked.** Estimate how long a bus takes between two stops, varying by
-time of day and day of week, and plan a journey across the network using those
-estimates rather than the published timetable.
+**The question.** How long does a bus actually take between two stops, at this
+hour, on this day — and what is the best way across the network using those
+estimates rather than the published timetable?
 
-**What we built.** A travel-time model fitted on eleven days of DTC bus GPS
+**What was built.** A travel-time model fitted on eleven days of DTC bus GPS
 (37 GB of raw pings, 1.24 M observed station-to-station runs on the held-out
 day), and a RAPTOR-style journey planner over the resulting station graph.
 
@@ -25,12 +22,12 @@ same runs — a **46% reduction**. On 400 real observed journeys the planner's
 total time is off by **0.93 min** on average, **60% better** than the timetable,
 and 100% of those journeys land within 10 minutes.
 
-## Problem 2 — Crowding intelligence
+## Crowding intelligence
 
-**What was asked.** Use ticketing data to say how full a bus is, and let a
-passenger trade a slower journey for a calmer one.
+**The question.** How full is the bus, and can a passenger trade a slower
+journey for a calmer one?
 
-**What we built.** A boarding/alighting balance run along each vehicle-day's
+**What was built.** A boarding/alighting balance run along each vehicle-day's
 stop sequence, aggregated to a relative `load_index` per route, direction, stop
 and hour, then bucketed into `seats_available` / `standing_room` / `crowded`
 against each route's own 60th and 85th percentiles. The planner ranks by it.
@@ -77,8 +74,9 @@ Three decisions carry most of the weight, and each was forced by a measurement:
 The GPS feed ships **no `shapes.txt`**, so no official route geometry exists.
 Every line on the map is reconstructed by routing each consecutive station pair
 on the real OpenStreetMap Delhi road graph — 922,941 nodes, 1,961,233 edges,
-one strongly connected component. An independent audit of 1.7 M points along
-the drawn lines measures a median distance of 0.08 m to the nearest OSM road.
+one strongly connected component. An independent audit of 2.22 M points along
+the drawn lines measures a median distance of 0.08 m to the nearest OSM road,
+p99 0.33 m, and no pair with a point beyond 25 m.
 
 ## What is deliberately not claimed
 
@@ -91,13 +89,14 @@ the drawn lines measures a median distance of 0.08 m to the nearest OSM road.
 * **No Google Maps comparison.** Its terms forbid scraping, and a car route is
   not a bus route. Validation uses 400 real observed bus trips instead.
 
-## Deliverables
+## Where to look next
 
-| Item | Where |
+| Document | What it covers |
 |---|---|
-| Working prototype | <https://delhi-bus-intelligence.vercel.app> |
-| Source code + README | <https://github.com/UniquePratham/delhi-bus-intelligence> |
-| Technical note | [technical-note.md](technical-note.md) |
-| Evaluations | [evaluation-traffic.md](evaluation-traffic.md), [evaluation-crowding.md](evaluation-crowding.md) |
-| Assumptions and limitations | [assumptions-limitations.md](assumptions-limitations.md) |
-| Demo video | `demo.mp4` (uploaded separately) |
+| [technical-note.md](technical-note.md) | Method, assumptions and limitations |
+| [data-audit.md](data-audit.md) | What the raw data actually contains |
+| [assumptions-limitations.md](assumptions-limitations.md) | Every judgement call, and its risk |
+| [evaluation-traffic.md](evaluation-traffic.md) | Travel-time accuracy against baselines |
+| [evaluation-crowding.md](evaluation-crowding.md) | Crowding signal checks |
+| [architecture.md](architecture.md) | Module layout and data flow |
+| [api-contract.md](api-contract.md) | HTTP endpoints and response shapes |

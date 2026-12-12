@@ -104,7 +104,7 @@
     {
       "id": "11_close",
       "action": "close",
-      "caption": "Delhi Bus Intelligence \u2014 Transport Stack Hackathon 2026.",
+      "caption": "Delhi Bus Intelligence.",
       "audio": "data/artifacts/narration/11_close.wav",
       "speech_s": 11.772,
       "hold_s": 12.322,

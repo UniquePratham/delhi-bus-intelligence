@@ -40,4 +40,4 @@ Crowding along a route, from ticketing data. A relative index, never occupancy.
 
 11
 00:02:46,318 --> 00:02:58,640
-Delhi Bus Intelligence — Transport Stack Hackathon 2026.
+Delhi Bus Intelligence.

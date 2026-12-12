@@ -2,20 +2,32 @@
 
 Plans a journey along route 114UP, which contains the omitted pair
 (398 -> 689), and asserts the map reports it on screen.
+
+The route's endpoints are read from the reference database when it is present.
+Without it the script falls back to the known endpoints, so the check still
+runs on a checkout that has only the exported web artifacts.
 """
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
-import duckdb
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3100/"
-REF = "data/processed/reference.duckdb"
+REF = Path("data/processed/reference.duckdb")
+
+# Endpoints of route 114UP, which contains the omitted pair 398 -> 689.
+FALLBACK = ("Old Delhi Railway Station", "Qutub Garh Village")
 
 
-def main() -> int:
-    con = duckdb.connect(REF, read_only=True)
+def endpoints() -> tuple[str, str]:
+    if not REF.exists():
+        print("reference database absent; using the known 114UP endpoints")
+        return FALLBACK
+    import duckdb
+
+    con = duckdb.connect(str(REF), read_only=True)
     rid = con.execute(
         "select route_id from routes where route_name = '114UP' limit 1"
     ).fetchone()[0]
@@ -33,8 +45,12 @@ def main() -> int:
             [stops[0], stops[-1]],
         ).fetchall()
     }
-    origin, dest = names[stops[0]], names[stops[-1]]
-    print(f"route 114UP: {origin} -> {dest}  ({len(stops)} stops)")
+    return names[stops[0]], names[stops[-1]]
+
+
+def main() -> int:
+    origin, dest = endpoints()
+    print(f"route 114UP: {origin} -> {dest}")
 
     with sync_playwright() as p:
         b = p.chromium.launch()

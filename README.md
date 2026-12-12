@@ -3,28 +3,12 @@
 A bus-GPS travel-time model and journey planner for Delhi, extended with
 ticketing-derived crowding intelligence.
 
-Built for the Transport Stack Hackathon 2026. Problem 1 (traffic model and
-journey planner) is the core; Problem 2 (crowdedness) is an integrated module
-that degrades gracefully when its data is thin.
+The core is a travel-time model and journey planner built from the bus fleet's
+own GPS. Crowding from ticketing data is an integrated module that degrades
+gracefully when its data is thin.
 
 > **These estimates are historical, not live.** Both datasets are October 2026
 > snapshots. Nothing here is a live feed, and the UI says so.
-
-## Submission deliverables
-
-| Item | Where |
-|---|---|
-| Proposal — problem, approach, data | [docs/proposal.md](docs/proposal.md) |
-| Working prototype | <https://delhi-bus-intelligence.vercel.app> |
-| Source code + README | this repository |
-| Technical note — method, assumptions, limitations | [docs/technical-note.md](docs/technical-note.md) |
-| Demo video | [docs/demo.mp4](docs/demo.mp4) |
-
-Supporting detail: [data-audit.md](docs/data-audit.md),
-[assumptions-limitations.md](docs/assumptions-limitations.md),
-[evaluation-traffic.md](docs/evaluation-traffic.md),
-[evaluation-crowding.md](docs/evaluation-crowding.md),
-[architecture.md](docs/architecture.md), [api-contract.md](docs/api-contract.md).
 
 ## What it does
 
@@ -32,6 +16,38 @@ Supporting detail: [data-audit.md](docs/data-audit.md),
 * Plans journeys with walking legs, transfers and alternatives.
 * Attaches a crowding estimate to each bus leg where the data supports one.
 * Reports confidence and data provenance on every estimate.
+
+## Screenshots
+
+**A journey planned, drawn on the real OpenStreetMap road network**
+
+![The planner, with a journey drawn on the real road network](docs/screenshots/planner.png)
+
+**The same trip estimated at every hour of the day**
+
+![The same trip at every hour](docs/screenshots/hour-curve.png)
+
+**Crowding stretch by stretch, from ticketing data**
+
+![Crowding along a route](docs/screenshots/crowding.png)
+
+**Every headline number, with its baseline**
+
+![Method and evidence](docs/screenshots/evidence.png)
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [overview.md](docs/overview.md) | The system in one page: question, approach, data, results |
+| [technical-note.md](docs/technical-note.md) | Method, assumptions and limitations |
+| [data-audit.md](docs/data-audit.md) | What the raw data actually contains |
+| [assumptions-limitations.md](docs/assumptions-limitations.md) | Every judgement call, and its risk |
+| [evaluation-traffic.md](docs/evaluation-traffic.md) | Travel-time accuracy against baselines |
+| [evaluation-crowding.md](docs/evaluation-crowding.md) | Crowding signal checks |
+| [architecture.md](docs/architecture.md) | Module layout and data flow |
+| [api-contract.md](docs/api-contract.md) | HTTP endpoints and response shapes |
+| [demo.mp4](docs/demo.mp4) | 2:52 narrated walkthrough |
 
 ## Results
 
@@ -77,11 +93,11 @@ first so `data/processed/` exists:
 docker compose up --build
 ```
 
-## Evaluator website
+## Web app
 
 **Live: <https://delhi-bus-intelligence.vercel.app>**
 
-The static evaluator website is in [`web-next`](web-next). It includes the
+The static web app is in [`web-next`](web-next). It includes the
 browser-side journey planner, 3D map, traffic evidence, and crowding explorer;
 it does not require the Python API or the large DuckDB files.
 
@@ -249,7 +265,7 @@ Extract a single GPS day without unpacking the whole archive:
 7z x delhi-dtc-bus-gtfs-rt-2026-10.7z bus_movements_2026_10_15.db
 ```
 
-The static GTFS feed is not bundled with the hackathon artifacts. It is
+The static GTFS feed is not bundled with the GPS and ticketing data. It is
 available from the Delhi Open Transit Data portal (`otd.delhi.gov.in`); the
 upstream download endpoint was returning HTTP 504 during development, so the
 mirror at `ethanc8/delhi-gtfs` was used. See [data-audit.md](docs/data-audit.md).
@@ -278,9 +294,11 @@ src/dbi/
     planner.py         RAPTOR-style search
     validate.py        validation against real trips
   api/main.py          FastAPI service
-web/index.html         map UI
+web/index.html         API-backed map UI
+web-next/              static web app (planner, 3D map, evidence)
+scripts/               OSM routing, audits, demo recording
 tests/                 unit and integration tests
-docs/                  audit, technical note, evaluations
+docs/                  overview, technical note, audits, evaluations, screenshots
 ```
 
 ## Tests
@@ -289,15 +307,18 @@ docs/                  audit, technical note, evaluations
 pytest -q
 ```
 
-52 tests: name normalisation, geospatial helpers, ranking logic, and planner
-integration. The planner tests skip automatically if the databases have not been
-built.
+66 tests: name normalisation, geospatial helpers, ranking logic, and planner
+integration. The planner tests skip automatically when the reference database
+has not been built.
 
-Two extra checks that are not part of the pytest suite:
+Checks that are not part of the pytest suite:
 
 ```bash
-python scripts/check_degradation.py   # planner works with crowding removed
-python scripts/ui_smoke.py            # map UI renders in a real browser
+python scripts/check_degradation.py    # planner works with crowding removed
+python scripts/ui_smoke.py             # API-backed map UI renders
+python scripts/web_smoke.py            # static web app plans a journey
+python scripts/audit_osm_roads.py      # every drawn point is on a road
+python scripts/check_continuity.py     # demo routes have no breaks
 ```
 
 ## Reproducing every number
@@ -314,13 +335,12 @@ python scripts/ui_smoke.py            # map UI renders in a real browser
 | Demo routes are continuous | `python scripts/check_continuity.py` |
 | Omitted stretches are reported in the UI | `python scripts/check_omission_note.py` |
 | That note does not collide with map chrome | `python scripts/check_note_layout.py` |
+| Regenerate the README screenshots | `python scripts/capture_screenshots.py` |
 
-`scripts/route_on_roads.py` and the older two-stage pipeline
-(`build_route_geometry.py`, `ensure_route_geometry.py`, `snap_guide_to_roads.py`
-and friends) are superseded. They routed on CARTO *rendering* tiles, which are
-not a routing network: fragmented topology, duplicate carriageways and missing
-links. Running any of them overwrites `web-next/public/data/geom_*.bin` with
-geometry that has no on-road guarantee. `route_on_osm.py` is the only supported
-builder.
+`scripts/route_on_osm.py` is the only supported geometry builder. An earlier
+approach routed on CARTO *rendering* tiles, which are not a routing network —
+fragmented topology, duplicate carriageways and missing links — and produced
+lines that cut across blocks. Those scripts have been removed rather than left
+in place to be run by mistake.
 
 Outputs land in `data/artifacts/`.

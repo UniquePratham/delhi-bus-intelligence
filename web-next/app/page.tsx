@@ -176,7 +176,7 @@ export default function Page() {
                 <span className="absolute inline-flex h-full w-full animate-breathe rounded-full bg-accent" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
               </span>
-              <span className="eyebrow">Transport Stack Hackathon 2026</span>
+              <span className="eyebrow">Delhi bus intelligence</span>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden items-center gap-6 sm:flex">
@@ -599,8 +599,8 @@ export default function Page() {
       <footer className="border-t border-line-soft">
         <div className="mx-auto flex max-w-[1680px] flex-col gap-3 px-6 py-8 text-[11px] text-text-3 sm:flex-row sm:items-center sm:justify-between lg:px-10">
           <p>
-            Built for Transport Stack Hackathon 2026. Data: DTC bus GPS and ONDC
-            e-ticketing, October 2026.
+            Data: DTC bus GPS and ONDC e-ticketing, October 2026. Route geometry
+            from OpenStreetMap.
           </p>
           <p>Historical estimates, not a live feed. Crowding is a relative index.</p>
         </div>
