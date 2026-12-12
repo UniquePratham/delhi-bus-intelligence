@@ -95,7 +95,7 @@ exactly that and reported a spurious 4.1 min MAE with a −4.05 min bias.
 
 ## 4. What is not claimed
 
-* **No Google Maps comparison.** The brief suggests it. Google's terms do not
+* **No Google Maps comparison.** Google's terms do not
   permit scraping, and a car route is not a bus route, so it would not be a
   valid ground truth. The observed-trip comparison above is stronger evidence
   and uses only the supplied data.

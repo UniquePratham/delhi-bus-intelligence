@@ -70,7 +70,7 @@ Raw data is never committed and never modified.
 
 ## Why a monolith
 
-The brief allows either. A monolith was chosen because:
+A monolith was chosen over services because:
 
 * The whole system is one analytical pipeline plus one read-only API. There is
   no independent scaling requirement.

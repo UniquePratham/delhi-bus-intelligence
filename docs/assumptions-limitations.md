@@ -117,9 +117,9 @@ commuter can see them.
 only to convert a load index into a category, and the categories are relative to
 each route's own distribution, so the absolute value has limited influence.
 
-**Risk:** a 9 m midi bus seats far fewer. The brief explicitly warns that "a
-load of 60 means different things on a 12 m and a 9 m bus". The data does not
-identify bus length, so this cannot be corrected.
+**Risk:** a 9 m midi bus seats far fewer, so a load of 60 means different things
+on a 12 m and a 9 m bus. The data does not identify bus length, so this cannot
+be corrected.
 
 ### 10. Unknown crowding is penalised at 0.35
 
@@ -153,6 +153,6 @@ API so a client can change the balance.
 * **No "live" claims.** The API returns `live_feed: false` and the UI says so.
 * **No ML model.** A gradient-boosted model was considered and rejected: with
   eleven days of data and 10k station pairs, the shrinkage hierarchy is more
-  robust and far easier to explain. The brief asks for accuracy, not novelty.
+  robust and far easier to explain. Accuracy matters more here than novelty.
 * **No microservices.** A modular monolith with clear module boundaries is
   cheaper to run and easier to review.

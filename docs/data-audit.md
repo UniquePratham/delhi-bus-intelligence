@@ -180,7 +180,7 @@ Unmatched strings are depot-specific variants (`OMS(+)BURARI-DHAULAKUAN`,
 
 ## 7. What the data cannot support
 
-Stated plainly, because the brief asks for it:
+Stated plainly, because these are the limits that matter:
 
 1. **True occupancy.** The ticket file is a ~2% sample with no trip_id. Load is
    reported as a relative `load_index`, never as passengers or a percentage.

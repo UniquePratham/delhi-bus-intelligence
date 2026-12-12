@@ -95,14 +95,14 @@ estimate  = (1 - w_live) · historical + w_live · live_median
 K = 8 means a pair needs eight fresh observations before live data carries half
 the weight. Two fresh runs cannot override a month of history.
 
-**In this submission the live term is inactive**, because the supplied data is a
+**In this build the live term is inactive**, because the supplied data is a
 historical snapshot with no live feed attached. The mechanism is implemented and
 documented so that connecting a GTFS-RT feed is a configuration change, not a
 rewrite. The API reports `live_feed: false` and the UI says so.
 
 ### When there is little or no data
 
-The brief asks what the model does when a road has few buses at some hours. The
+The hard case is a road with few buses at some hours. The
 answer is the hierarchy above, plus explicit confidence:
 
 | Situation | Behaviour | Reported confidence |
